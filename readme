@@ -1,0 +1,188 @@
+# Configuration des protocoles RIP v2 et OSPF avec Cisco Packet Tracer
+
+## Objectif
+Ce projet montre comment configurer un réseau utilisant les protocoles de routage **RIP v2** et **OSPF** dans Cisco Packet Tracer afin de permettre la communication entre deux réseaux LAN via un réseau WAN.
+
+---
+
+# Topologie du réseau
+
+Le réseau est composé de :
+
+- 3 Routeurs Cisco 1841
+  - HQ (Siège)
+  - SP (Routeur de transit)
+  - BR (Agence)
+
+- 2 Switch Cisco 2960
+
+- 2 PC
+  - PC-HQ
+  - PC-BR
+
+Connexion :
+
+PC-HQ → Switch-HQ → HQ → SP → BR → Switch-BR → PC-BR
+
+---
+
+# Plan d'adressage
+
+| Equipement | Interface | Adresse IP |
+|------------|-----------|------------|
+| HQ | Fa0/0 | 192.168.1.1/24 |
+| HQ | S0/0/0 | 10.0.0.1/30 |
+| SP | S0/0/0 | 10.0.0.2/30 |
+| SP | S0/1/0 | 10.0.0.5/30 |
+| BR | S0/0/0 | 10.0.0.6/30 |
+| BR | Fa0/0 | 192.168.2.1/24 |
+| PC-HQ | NIC | 192.168.1.10 |
+| PC-BR | NIC | 192.168.2.10 |
+
+---
+
+# Câbles utilisés
+
+## Câble droit
+Utilisé entre :
+
+- PC ↔ Switch
+- Switch ↔ Routeur
+
+## Câble série DCE/DTE
+
+Utilisé entre :
+
+- HQ ↔ SP
+- SP ↔ BR
+
+Le côté DCE doit être configuré avec :
+
+```
+clock rate 64000
+```
+
+---
+
+# Configuration RIP Version 2
+
+Sur chaque routeur :
+
+- Configurer les interfaces IP
+- Activer RIP
+- Version 2
+- Désactiver Auto Summary
+- Déclarer les réseaux
+
+Commandes principales
+
+```
+router rip
+version 2
+no auto-summary
+network ...
+```
+
+---
+
+# Configuration OSPF
+
+Configurer :
+
+- Router ID
+- Area 0
+- Réseaux
+
+Commandes principales
+
+```
+router ospf 1
+router-id X.X.X.X
+network ... area 0
+```
+
+---
+
+# Vérification
+
+Après la configuration :
+
+```
+show ip route
+show ip protocols
+```
+
+Pour OSPF :
+
+```
+show ip ospf neighbor
+show ip ospf database
+```
+
+Pour RIP :
+
+```
+show ip route rip
+show ip rip database
+```
+
+---
+
+# Test
+
+Depuis PC-HQ
+
+```
+ping 192.168.2.10
+```
+
+Depuis PC-BR
+
+```
+ping 192.168.1.10
+```
+
+Si les réponses sont reçues, le routage fonctionne correctement.
+
+---
+
+# Comparaison RIP et OSPF
+
+| RIP | OSPF |
+|------|------|
+| Distance Vector | Link State |
+| Maximum 15 sauts | Pas de limite pratique |
+| Convergence lente | Convergence rapide |
+| Configuration simple | Configuration plus avancée |
+| Métrique = Nombre de sauts | Métrique = Coût |
+
+---
+
+# Avantages de RIP
+
+- Facile à configurer
+- Adapté aux petits réseaux
+- Peu de commandes
+
+# Avantages de OSPF
+
+- Très rapide
+- Plus sécurisé
+- Adapté aux grands réseaux
+- Support des zones
+- Calcul du meilleur chemin
+
+---
+
+# Conclusion
+
+Ce projet permet d'apprendre :
+
+- La création d'une topologie Cisco Packet Tracer.
+- Le plan d'adressage IP.
+- La configuration des interfaces.
+- La configuration de RIP v2.
+- La configuration de OSPF.
+- La vérification des routes.
+- Les tests de connectivité avec Ping et Traceroute.
+- La comparaison entre RIP et OSPF.
